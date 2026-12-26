@@ -1,0 +1,46 @@
+{
+  "name": "flaredeck",
+  "productName": "FlareDeck",
+  "version": "0.1.0",
+  "description": "Cross-platform Cloudflare desktop client built with TypeScript, Electron and React for Windows and macOS.",
+  "license": "MIT",
+  "private": true,
+  "author": "smile9493",
+  "homepage": "https://github.com/smile9493/FlareDeck",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/smile9493/FlareDeck.git"
+  },
+  "bugs": {
+    "url": "https://github.com/smile9493/FlareDeck/issues"
+  },
+  "main": "dist-main/index.js",
+  "scripts": {
+    "build:main": "node scripts/build-main.mjs",
+    "dev": "node scripts/dev.mjs",
+    "start": "electron .",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
+    "test": "vitest run",
+    "build": "npm run typecheck && npm run build:main && vite build",
+    "pack:win": "npm run build && electron-builder --win nsis portable",
+    "pack:mac": "npm run build && electron-builder --mac dmg zip",
+    "smoke": "node scripts/smoke-electron.mjs"
+  },
+  "dependencies": {
+    "undici": "^7.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "electron": "^38.2.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.10",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.5",
+    "vitest": "^3.2.4"
+  }
+}

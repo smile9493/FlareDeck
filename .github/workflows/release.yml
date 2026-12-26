@@ -1,84 +1,77 @@
 name: Release
 
 on:
+  workflow_dispatch:
   push:
-    tags: ['v*']
-
-concurrency:
-  group: cfdeck-release-${{ github.ref }}
-  cancel-in-progress: false
+    tags:
+      - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
-    # 构建机架构不影响设备包，脚本仍检查产物为 iPhoneOS arm64。
-    runs-on: macos-26-intel
-    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: '--win nsis portable --publish never'
+          - os: macos-latest
+            target: '--mac dmg zip --publish never'
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          persist-credentials: false
-      - run: swift test -Xswiftc -warnings-as-errors
-      - name: Package unsigned iPhoneOS build
-        run: scripts/package-apple.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:main
+      - run: npx vite build
+      - name: Package installers (unsigned macOS)
+        shell: bash
+        run: npx electron-builder ${{ matrix.target }} --config electron-builder.yml
+      - name: Checksums (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          cd release
+          sha256sum FlareDeck-*-win*.exe > SHA256SUMS-windows.txt
+      - name: Checksums (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          cd release
+          shasum -a 256 FlareDeck-*-mac*.dmg FlareDeck-*-mac*.zip > SHA256SUMS-macos.txt
+      - uses: actions/upload-artifact@v4
         with:
-          name: cfdeck-ios
-          if-no-files-found: error
+          name: flaredeck-${{ runner.os }}
           path: |
-            dist-release/*.ipa
-            dist-release/SHA256SUMS
-  mac:
-    runs-on: macos-26-intel
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - name: Package Apple silicon Mac Catalyst app
-        run: scripts/package-mac.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: cfdeck-mac
+            release/*.exe
+            release/*.dmg
+            release/*.zip
+            release/SHA256SUMS-*.txt
           if-no-files-found: error
-          path: |
-            dist-release/*.dmg
-            dist-release/*.dmg.sha256
+
   publish:
-    needs: [build, mac]
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: cfdeck-*
+          path: dist
           merge-multiple: true
-          path: dist-release
-      - name: Verify artifacts and publish
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          set -euo pipefail
-          cd dist-release
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          asset="CFDeck-${GITHUB_REF_NAME#v}-unsigned.ipa"
-          mac="CFDeck-${GITHUB_REF_NAME#v}-macOS-arm64.dmg"
-          sha256sum -c SHA256SUMS
-          sha256sum -c "$mac.sha256"
-          unzip -tq "$asset"
-          awk -v ref="$GITHUB_REF_NAME" '/^## /{if(found)exit; found=($2==ref);next}found' ../CHANGELOG.md > notes.md
-          test -s notes.md
-          gh release create "$GITHUB_REF_NAME" "$asset" SHA256SUMS "$mac" "$mac.sha256" --verify-tag --latest \
-            --title "CFDeck $GITHUB_REF_NAME" --notes-file notes.md
-          mkdir verify
-          gh release download "$GITHUB_REF_NAME" --pattern "$asset" --pattern SHA256SUMS \
-            --pattern "$mac" --pattern "$mac.sha256" --dir verify
-          cd verify
-          sha256sum -c SHA256SUMS
-          sha256sum -c "$mac.sha256"
+          cd dist
+          TAG="$GITHUB_REF_NAME"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "FlareDeck ${TAG#v}" --generate-notes
+          gh release upload "$TAG" --clobber FlareDeck-*.exe FlareDeck-*.dmg FlareDeck-*.zip SHA256SUMS-windows.txt SHA256SUMS-macos.txt

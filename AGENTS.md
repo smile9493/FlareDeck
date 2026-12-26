@@ -1,8 +1,12 @@
-# CFDeck 执行规范
+# FlareDeck 执行规范
 
-- 用户要求修改 CFDeck 时，默认直接开发、验证并发布稳定版，无需另问是否继续。只有用户明确要求先看方案、暂缓或不发布时，才停在指定阶段。只问问题或查状态不触发发布。
-- 本地按改动范围做必要的静态检查和针对性验证。已通过的检查不重复跑；正式版只走一次 GitHub Release 流水线，不先跑一套候选打包。流水线失败时修复原因，能重跑失败任务就不重跑已通过任务。
-- 验证后更新版本号和 Changelog，推送提交及新标签。Apple 原生版发布未签名的 iPhoneOS 设备包，已公开的版本不覆盖。
-- 以 GitHub Releases 上可直接下载为验收：确认公开发布、未签名 IPA 和 SHA256SUMS 可下载且校验通过。随后同步官网下载入口，向用户提供版本和下载链接。若确有鉴权等外部阻塞，如实说明缺什么。
-- 每次完成 Mac 构建后，先备份已安装的应用，再替换本机「应用程序」里的 CFDeck.app 并从该位置启动测试。保留用户配置和数据。发布后以校验通过的 GitHub 正式包为准。
-- 自 v0.0.8 起，公开 DMG 校验后在发布标签对应提交上运行 `scripts/sign-mac-update.sh`，再用客户端内置公钥验证公开的 .dmg.sig 与 DMG。私钥只留在维护者本机，禁止上传。缺少私钥时说明仅可手动安装。
+- 本仓库是 FlareDeck（`https://github.com/smile9493/FlareDeck`），由 CFDeck Swift 原生版重构为 TypeScript + Electron + React 桌面客户端，目标平台 Windows 与 macOS。旧 Swift/Xcode 代码归档在 `legacy-swift/` 仅作对照，不要对它做 Xcode/iOS 打包或 Apple IPA 发布。
+- 用户要求修改 FlareDeck 时，默认直接开发、验证；涉及发布时推送到 `origin`（`smile9493/FlareDeck`），只问问题或查状态不触发发布。
+- 代码分层约束：
+  - `src/shared/` 为纯 TypeScript 契约与规则，禁止 import Electron 或 Node 专有模块（渲染进程也要打包引用）。
+  - `src/main/api.ts` 统一负责网络请求、只读拦截、HTTPS/路径校验与密钥脱敏；业务服务放 `src/main/services/`，只依赖 `ApiClient` / `ServiceContext` 接口，不直接 import Electron，方便离线测试与演示模式复用。
+  - 凭证秘密不得返回给渲染进程（视图层用 `hasSecret` 表示已有密钥，空 secret 保存表示保留旧值）。写操作需 `allowWrites` 且做读回/冲突校验。
+- 改动后必跑：`npm run typecheck`、`npm test`、`npm run build`。涉及 UI 或主进程桥接改动时，额外运行 `npm run smoke`（演示数据 + Electron DOM/IPC 断言）确认无渲染异常。
+- 打包：`npm run pack:win`（NSIS + 便携版），macOS 包通过 `.github/workflows/release.yml` 在 `macos-latest` 构建（`identity: null` 未签名）。
+- 正式发版：更新 `package.json` version 与 `CHANGELOG.md`，提交后打 `vX.Y.Z` 标签并推送 `main` 与标签，确认 GitHub Release 中 Windows EXE、macOS DMG/ZIP 和 SHA256SUMS 均可下载且校验一致。不覆盖已发布的历史安装包。
+- 提交前检查不要把真实 Token、`.env`、`workspace.enc`、`device.key` 提交进 Git。

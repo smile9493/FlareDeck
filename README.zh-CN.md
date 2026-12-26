@@ -1,84 +1,81 @@
-<p align="center">
-  <img src="site/icon.png" alt="" width="88">
-</p>
-<h1 align="center">CFDeck</h1>
-<p align="center">用 Mac、iPhone 和 iPad 管理 Cloudflare</p>
-<p align="center">
-  <a href="https://cfdeck.bevelic.dev/?lang=zh-CN">官网</a> ·
-  <a href="https://cfdeck.bevelic.dev/?lang=zh-CN#try">在线体验</a> ·
-  <a href="https://github.com/barogram/CFDeck/releases/latest">下载最新版</a> ·
-  <a href="docs/getting-started.md">使用指南</a> ·
-  <a href="README.md">English</a>
-</p>
+# FlareDeck
 
-CFDeck 是一个用 SwiftUI 开发的开源 Cloudflare 客户端。打开概览就能看到各域名过去 24 小时的流量、快到期的域名、异常隧道和失败的部署。点进对应服务，可以改解析、给 Worker 分配流量，或查看 Pages 构建失败在哪一步。
+**用 TypeScript 编写的跨平台 Cloudflare 桌面客户端 —— 支持 Windows 与 macOS。**
 
-<p align="center">
-  <a href="site/mac.webp"><img src="site/mac.webp" alt="Mac 侧栏与概览，显示流量、隧道和域名到期提醒" width="71%"></a>
-  <a href="site/phone.webp"><img src="site/phone.webp" alt="iPhone 概览与底部导航" width="24.5%"></a>
-</p>
+FlareDeck 是从 CFDeck（SwiftUI 原生 Apple 客户端）重构而来的 TypeScript 版本，使用 **Electron + React + TypeScript**。原 Swift/Xcode 工程完整保留在 `legacy-swift/` 目录仅作参考，不参与构建。
 
-## 在浏览器里试试
+## 功能
 
-打开[官网交互区](https://cfdeck.bevelic.dev/?lang=zh-CN#try)，无需登录或提供 Token。
-
-- 在「概览」切换域名，比较请求量和传输量。
-- 在 DNS 搜索 `blo`，打开 `blog.example.org`，修改记录内容或切换代理。
-- 在 Workers 拖动滑块，给新版本分配 5% 的流量，点「应用分流」。
-
-网页只操作当前页面的样例数据，点「重置」即可恢复。管理自己的账户需要安装应用。
-
-## 安装
-
-| 设备 | 下载与安装 |
+| 模块 | 支持操作 |
 | --- | --- |
-| Apple 芯片 Mac，macOS 26 或更高版本 | [下载 DMG](https://cfdeck.bevelic.dev/?lang=zh-CN#download)，打开后将 CFDeck 拖到「应用程序」。Mac 版采用临时签名，未经 Apple 公证。 |
-| iPhone、iPad，iOS 或 iPadOS 26 或更高版本 | [下载 IPA](https://cfdeck.bevelic.dev/?lang=zh-CN#download)，用自己的证书签名后安装。也可以直接用 Xcode 运行源码。 |
+| 账户与凭证 | 多账户切换；单账户多 API Token（默认 Token + 按产品专用 Token 优先）；只读/可写隔离；R2 S3 凭证；全局或账户级 HTTP / SOCKS5 代理；本地加密存储 |
+| 概览 | 站点流量 7 天趋势（GraphQL）、即将到期域名、隧道健康状态、Pages 部署状态；部分接口无权限时降级展示而非整页失败 |
+| 站点与 DNS | 站点增删/暂停、跨域名全局搜索（<kbd>Ctrl/Cmd</kbd>+<kbd>K</kbd>）、21 种 DNS 记录类型编辑、代理开关与批量代理、BIND 导入导出、公共 DoH 查询、SSL/TLS 模式、边缘/源站证书 |
+| Workers | 列表、在线代码编辑与模块上传、Cron 触发器、workers.dev 子域、加密变量 Secrets、自定义域与路由、版本列表与百分比流量分流 |
+| Pages | 项目管理、构建部署列表、分支触发部署、重试与回滚、部署日志、生产/预览环境变量与构建配置、自定义域名、清理构建缓存 |
+| Tunnel 与 Access | 隧道 CRUD、Token 查看、云端 Ingress 配置编辑、连接器状态；私网路由、虚拟网络、私有主机名；Access 应用、策略与服务令牌 |
+| R2 对象存储 | 存储桶与自定义域名管理；配置 S3 凭证后支持对象目录浏览、上传、下载、删除、预签名 URL（纯 Node SigV4，无重型 SDK） |
+| Email Routing | 路由状态、收信 DNS、目的地址、别名转发/Worker/丢弃规则、Catch-all |
+| AI | AI Gateway 与路由/域名/模型别名/日志；Workers AI 模型搜索与在线推理调试 |
+| API 令牌 | 权限组查询、策略（Scope / 资源范围 / Allow-Deny）与 CIDR IP 限制编辑器、创建/轮换/删除，新 Token 值仅在创建后展示一次 |
 
-[GitHub Releases](https://github.com/barogram/CFDeck/releases/latest) 提供安装包、SHA-256 校验文件和更新说明。「设置 → 软件更新」可开启自动检查。Mac 下载并验证新版后，下次启动时会先备份旧版再安装。iPhone 和 iPad 仍需自行签名。
+## 安全设计
 
-## 连接账户
+- **密钥不出主进程**：渲染进程只拿到脱敏后的账户视图（`hasSecret`），不接触 Token 明文；空密钥保存表示沿用原密钥。
+- **本地加密**：优先使用 Electron `safeStorage`（Windows DPAPI / macOS Keychain），不可用时回退到本机 `device.key`（0600）+ AES-256-GCM，密文原子写入 `workspace.enc`。
+- **只读护栏**：网络层强制拦截非 GET 请求（分析用 GraphQL POST 除外）；写操作前校验资源版本/冲突，删除需输入对象名称确认。
+- **传输约束**：强制 HTTPS、禁止重定向跟随、禁止路径穿越（含 `%2e` 编码段）、错误消息自动抹除 Token；Chromium 开启 `contextIsolation` 与 `sandbox`、禁用 `nodeIntegration`。
+- 支持通过环境变量 `FLAREDECK_ACCOUNT_ID` / `FLAREDECK_API_TOKEN` 或 `~/.config/flaredeck/config.json` 无交互注入初始账户。
 
-1. 打开 [Cloudflare 控制台](https://dash.cloudflare.com/)，复制 Account ID。按[权限指南](docs/token-permissions.md)创建 [API Token](https://dash.cloudflare.com/profile/api-tokens)，只勾选需要的服务和域名。
-2. 在 CFDeck 填入这两项，点「连接账户」。先用默认的只读模式查看资源。在概览顶部点账户名可切换账户。
-3. 要修改资源时，点「本机只读」或「＋」，核对当前凭证和共用它的服务，开启「允许修改资源」并保存。若仍提示 403，请核对 Token 的权限和资源范围。
+## 演示模式
 
-同一账户可以共用一个 Token，也可以给某些服务指定专用 Token。比如，默认 Token 只读，另给 Workers 配一个能发布的 Token。专用 Token 优先，授权失败时不会自动换用其他凭证。
-
-Mac 上按 <kbd>⌘</kbd> <kbd>K</kbd> 搜索所有域名的 DNS 记录，按 <kbd>⌘</kbd> <kbd>,</kbd> 打开设置。应用默认使用简体中文，连接页和设置里都能切换英文。
-
-## 支持的功能
-
-| 服务 | 可以做什么 |
-| --- | --- |
-| 站点与 DNS | 添加、暂停或移除站点。跨域名搜索，按类型和代理状态筛选，编辑 21 种记录，批量切换代理，导入导出 BIND 文件，检查公共 DNS 应答。 |
-| SSL、域名注册与重定向 | 修改 SSL/TLS 设置，用 CSR 申请源站证书或吊销证书，查看到期日、设置自动续费，管理批量重定向列表和规则。 |
-| Workers | 创建、改名和删除 Worker，管理域名、路由、密钥、定时触发器、日志和标签。上传单个 JavaScript 模块，修改文本变量，查看版本并分配流量。 |
-| Pages | 管理项目和域名，分别配置生产与预览环境的变量、密钥和资源绑定。从 Git 分支部署、查日志、重试或回滚。 |
-| Tunnel 与 Access | 管理隧道、公开主机名、私网网段、私有主机名和虚拟网络。配置自托管应用、访问策略和服务令牌。 |
-| R2 | 管理存储桶、自定义域名、公开访问、CORS 和生命周期规则。另配 S3 凭证后可上传、下载、复制、删除文件，生成直链或 Markdown。 |
-| Email Routing | 生成随机别名，编辑转发规则、Catch-all、目的地址和收信 DNS。 |
-| AI Gateway 与 Workers AI | 管理网关、自定义域名、路由和模型别名。查看请求日志、提交评分、查用量、生成向量或转写音频。 |
-| API 令牌 | 在「设置」开启「显示 API 令牌管理」，按域名、账户或用户分配权限，设置有效期和 IP 限制，启停、轮换或撤销令牌。 |
-
-[按操作查找入口和限制](docs/capabilities.md) · [配置 R2 和独立服务](docs/token-permissions.md#optional-connections)
-
-Tailscale、Headscale、Pangolin 和 Resend 可单独接入，分别使用各自的凭证。CFDeck 不接管系统 VPN。
-
-## 数据与隐私
-
-CFDeck 直接访问你配置的服务。应用没有遥测、广告、崩溃上报或后台轮询。首次连接后，账户保存在设备上，重新打开无需输入口令。
-
-- 启动时优先读取环境变量和[本地配置文件](docs/getting-started.md#不输入密码的启动方式)。应用不调用钥匙串。工作区密文和解密密钥存放在同一私有目录，能读取两者的人可以还原账户。导入的 JSON 原件仍是明文。
-- [配置同步](docs/getting-started.md#配置同步)默认关闭。可以手动比对并合并 iCloud Drive 或 HTTPS WebDAV 中的加密配置。同步密钥需单独保管。
-- 可为整个应用或单个账户设置 HTTP CONNECT 或 SOCKS5 代理。应用代理优先。网络请求和凭证保护范围见[安全说明](SECURITY.md)。
+首次启动（未添加账户）可直接点击 **「体验演示模式」**，或在「账户与设置」中切换。演示模式使用内置内存数据集，所有页面的查询和修改都真实走 IPC 与业务层代码，但**只改内存、不访问 Cloudflare、不产生费用**，可随时一键退出并恢复真实账户列表。
 
 ## 从源码运行
 
-用 Xcode 26 或更高版本打开 `CFDeck.xcodeproj`，选择 `CFDeck` 和 iPhone 模拟器、iPad 模拟器或 My Mac (Mac Catalyst)，按 <kbd>⌘</kbd> <kbd>R</kbd>。构建和测试命令见[开发指南](docs/development.md)。
+要求 Node.js 22+。
 
-如果有一项常用操作还得回网页版完成，欢迎[提个 Issue](https://github.com/barogram/CFDeck/issues/new/choose)，写清从哪个页面进入、想完成什么。请隐去 Token、账户 ID、域名和请求内容。安全问题请按[安全说明](SECURITY.md)私下报告。
+```bash
+npm install
+npm run dev        # Vite 热更新 + Electron 窗口
+npm run typecheck  # 主进程与渲染层严格类型检查
+npm test           # Vitest 离线单元测试
+npm run build      # 类型检查 + esbuild 主进程/preload + Vite 渲染层
+npm run smoke      # Electron 无头冒烟：DOM 导航点击 + 各模块 IPC 断言
+```
 
-[参与贡献](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
+### 打包安装包
 
-CFDeck 是独立开源项目，与 Cloudflare 没有隶属关系。
+```bash
+npm run pack:win   # 生成 NSIS 安装程序与便携版 EXE（输出到 release/）
+npm run pack:mac   # 在 macOS 上生成 DMG 与 ZIP（默认未签名，右键打开即可）
+```
+
+### 免输入启动配置
+
+复制 `config.json` 到应用数据目录或 `~/.config/flaredeck/config.json`：
+
+```json
+{
+  "accountID": "你的32位账户ID",
+  "token": "你的Cloudflare API Token",
+  "name": "我的账户",
+  "allowWrites": false,
+  "proxy": ""
+}
+```
+
+## 目录结构
+
+- `src/shared/`：类型、ActionMap IPC 契约、DNS/BIND 与 Token 策略纯函数规则（主进程、渲染进程、测试共用）
+- `src/main/`：Electron 主进程、Cloudflare HTTP 客户端（`api.ts`）、加密存储（`store.ts`）、R2 SigV4（`s3.ts`）、演示传输（`demo.ts`）与各产品服务处理（`services/`）
+- `src/renderer/`：React 界面（侧栏、各产品页面、通用 CRUD 表格与弹窗）
+- `tests/`：Vitest 离线单元测试
+- `.github/workflows/`：`ci.yml`（Windows + macOS 检查）与 `release.yml`（推送 `v*` 标签自动构建 Win/macOS 安装包与 SHA256 校验文件并发布 GitHub Release）
+- `legacy-swift/`：原 CFDeck Swift 源码归档，仅作对照
+
+## 发布
+
+推送形如 `v0.1.0` 的标签到 `https://github.com/smile9493/FlareDeck` 即触发 Release 流水线。macOS 包默认 `identity: null`（未签名、未公证），首次打开需在 Finder 右键「打开」或在「系统设置 → 隐私与安全性」中允许。
+
+FlareDeck 是独立开源项目（MIT License），与 Cloudflare 没有隶属关系。
