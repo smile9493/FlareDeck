@@ -136,20 +136,23 @@ async function dispatch(action: string, input: unknown): Promise<unknown> {
 }
 
 function createWindow() {
+  const winBuild = process.platform === 'win32' ? Number(os.release().split('.')[2]) || 0 : 0;
+  const useMica = winBuild >= 22000;
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 920,
     minWidth: 1060,
     minHeight: 680,
     title: 'FlareDeck',
-    backgroundColor: '#0f141b',
+    backgroundColor: useMica ? '#00000000' : '#202020',
+    ...(useMica ? { backgroundMaterial: 'mica' as const } : {}),
     autoHideMenuBar: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
-      additionalArguments: ['--flaredeck-version=' + app.getVersion()],
+      additionalArguments: ['--flaredeck-version=' + app.getVersion(), '--flaredeck-mica=' + (useMica ? '1' : '0')],
     },
   });
 

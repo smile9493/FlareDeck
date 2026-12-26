@@ -78,4 +78,10 @@ npm run pack:mac   # 在 macOS 上生成 DMG 与 ZIP（默认未签名，右键�
 
 推送形如 `v0.1.1` 的标签到 `https://github.com/smile9493/FlareDeck` 即触发 Release 流水线。macOS 包由 `macos-15-intel` 构建 x64 架构（Apple Silicon 可通过 Rosetta 运行），默认 `identity: null`（未签名、未公证），首次打开需在 Finder 右键「打开」或在「系统设置 → 隐私与安全性」中允许。
 
+## 界面设计说明
+
+桌面 UI 采用 Windows 11 Fluent 克制风格（Argus 设计语言）：Mica 半透明材质（Windows 11）与 `layer` 叠层、`stroke` 描边分层，单一强调色（浅 `#0067c0` / 深 `#4cc2ff`）、等宽数字、3×16px 选中竖条、83/167/250ms 动效，并在设置中提供「界面动画」开关。
+
+> 出处说明：UI token 与规则提取自 Argus 0.9.2（经 `uiskill` 的 `argus-ui` 技能整理，原始 theme.json / 主题数据遵循 AGPL-3.0），已按要求保留本出处说明。FlareDeck 业务代码本身以 MIT 许可发布。
+
 FlareDeck 是独立开源项目（MIT License），与 Cloudflare 没有隶属关系。

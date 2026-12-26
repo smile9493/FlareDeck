@@ -2,6 +2,11 @@ import { contextBridge, ipcRenderer } from 'electron';
 
 const versionArg = process.argv.find((a) => a.startsWith('--flaredeck-version='));
 const version = versionArg ? versionArg.slice('--flaredeck-version='.length) : '0.1.0';
+const micaEnabled = process.argv.includes('--flaredeck-mica=1');
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.documentElement.dataset.mica = micaEnabled ? '1' : '0';
+});
 
 contextBridge.exposeInMainWorld('flaredeck', {
   platform: process.platform,

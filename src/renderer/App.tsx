@@ -195,7 +195,7 @@ function Shell() {
               </select>
             )}
             {workspace.demo && <span className="badge badge-orange">演示模式</span>}
-            <button className="search-trigger" onClick={() => setSearchOpen(true)}><Icon name="search" size={15} /><span>全局 DNS 搜索</span><kbd>⌘K</kbd></button>
+            <button className="search-trigger" onClick={() => setSearchOpen(true)}><Icon name="search" size={15} /><span>全局 DNS 搜索</span><kbd>{window.flaredeck.platform === 'darwin' ? '⌘K' : 'Ctrl K'}</kbd></button>
             <button className="icon-btn" title="刷新当前页面" onClick={() => setViewNonce((n) => n + 1)}><Icon name="refresh" /></button>
             <button className="icon-btn" title="切换深浅色主题" onClick={() => void toggleTheme()}><Icon name={workspace.settings.theme === 'dark' ? 'sun' : 'moon'} /></button>
           </div>
@@ -225,6 +225,19 @@ function Shell() {
           {page === 'tokens' && <TokensPage key={pageKey} {...pageProps} />}
           {page === 'settings' && <SettingsPage key={pageKey} {...pageProps} />}
         </main>
+
+        <footer className="statusbar">
+          <div className="statusbar-left">
+            <span className="status-dot" aria-hidden="true" />
+            <span>{account?.label || '本地工作区'}</span>
+            <span className="muted">·</span>
+            <span className="status-extra">{defToken ? (defToken.writes ? '写权限已启用' : '只读保护中') : 'Demo'}</span>
+          </div>
+          <div className="statusbar-right">
+            <span className="muted status-extra">{window.flaredeck.platform === 'darwin' ? '⌘K 搜索 DNS' : 'Ctrl + K 搜索 DNS'}</span>
+            <span className="mono">{window.flaredeck.platform} · v{window.flaredeck.version}</span>
+          </div>
+        </footer>
       </div>
 
       {searchOpen && (

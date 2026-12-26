@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 — 2026-12-26
+
+- 界面整体升级为 Argus / Windows 11 Fluent 克制风（风格规范来自 `uiskill` 的 `argus-ui` 技能，色板 token 出自 Argus 0.9.2，原 token 数据 AGPL-3.0，已在源码注释与 README 中保留出处）：
+  - 语义色板：浅 `#0067c0` / 深 `#4cc2ff` 单一强调色，浅 `#f3f3f3` / 深 `#202020` 窗口底，`layer` 半透明叠层与 `stroke` 1px 描边替代阴影分层。
+  - 排版：13px / 1.4 基准行高，`Segoe UI Variable` + `Cascadia Mono` 字体族，标题与名称 500 字重，数字全等宽（tabular-nums），概览大数字 34px Display。
+  - 圆角收敛为 2 / 4 / 8 / 全圆角四档；卡片、下拉、菜单、Tooltip、Toast 一律无投影，仅对话框保留遮罩（无模糊变暗）与投影。
+  - 选中态统一为 15% accent 淡底 + 行首 3×16px 圆角竖条（侧栏导航、模型列表、权限项等）；表格行高 32px；选项卡改为 `control-checked` 底。
+  - 动效收敛到 83 / 167 / 250ms 与 Fluent 曲线，弹窗起始缩放 0.96；在「账户与设置 → 应用偏好设置」新增「界面动画」开关（关闭后过渡立即生效）并支持系统减少动态效果。
+  - 顶栏收敛为 48px，底部新增 28px 状态栏（账户与读写状态、全局搜索快捷键、平台与版本）；Windows 11 构建自动启用原生 Mica 材质，其余平台回退纯 `window-bg`。
+
 ## 0.1.1 — 2026-12-26
 
 - 修复 GitHub 托管 `macos-latest`（macOS 26 arm64）运行池容量不足导致 macOS CI 与 Release 排队超时取消的问题，改用标准 x64 标签 `macos-15-intel` 构建 macOS DMG/ZIP（Apple Silicon 可经 Rosetta 运行）。

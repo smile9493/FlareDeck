@@ -5,6 +5,7 @@ import { currentAccount, errText, invoke } from '../utils';
 import { Icon } from '../components/Icon';
 import { AccountForm } from '../components/AccountForm';
 import { Badge, ConfirmDialog, Field, Modal, useToast } from '../components/ui';
+import { applyMotionPref, motionEnabled } from '../motion';
 
 export function SettingsPage({ workspace, onWorkspace, navigate, openAddAccount }: AppPageProps) {
   const { toast } = useToast();
@@ -13,6 +14,7 @@ export function SettingsPage({ workspace, onWorkspace, navigate, openAddAccount 
   const [verifying, setVerifying] = useState<string | null>(null);
   const [appProxy, setAppProxy] = useState(workspace.settings.appProxy ?? '');
   const [savingSettings, setSavingSettings] = useState(false);
+  const [animOn, setAnimOn] = useState(motionEnabled());
   const selected = currentAccount(workspace);
 
   const updateSetting = async (patch: Partial<{ language: Language; theme: ThemeMode; appProxy: string; showApiTokens: boolean }>) => {
@@ -96,6 +98,10 @@ export function SettingsPage({ workspace, onWorkspace, navigate, openAddAccount 
                 <option value="dark">深色 Dark</option><option value="light">浅色 Light</option>
               </select>
             </Field>
+            <label className="row-between pointer py-4">
+              <div><strong>界面动画 (Fluent Motion)</strong><p className="muted small mb-0">仅使用 83 / 167 / 250ms 过渡；关闭后立即到位</p></div>
+              <input type="checkbox" checked={animOn} onChange={(e) => { setAnimOn(e.target.checked); applyMotionPref(e.target.checked); }} />
+            </label>
             <Field label="全局网络代理 (appProxy)" hint="支持 http://主机:端口 或 socks5://主机:端口；留空直连">
               <div className="input-with-btn">
                 <input className="mono" value={appProxy} onChange={(e) => setAppProxy(e.target.value)} placeholder="http://127.0.0.1:7890" />

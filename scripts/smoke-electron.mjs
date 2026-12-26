@@ -138,6 +138,67 @@ try {
   })()`);
   const emptyPages = clicked.filter((c) => c.textLen < 80);
 
+  // Navigate to Overview so cards exist for style assertions
+  await evaluate(`(async () => {
+    const first = Array.from(document.querySelectorAll('aside button, nav button, .nav-item')).find((el) => (el.innerText || '').length > 0);
+    first?.click();
+    await new Promise((r) => setTimeout(r, 500));
+    return true;
+  })()`);
+
+  const argus = await evaluate(`(async () => {
+    const out = {};
+    const bodyStyle = getComputedStyle(document.body);
+    out.fontSize = bodyStyle.fontSize;
+    out.lineHeight = bodyStyle.lineHeight;
+    out.topbarHeight = document.querySelector('.topbar') ? getComputedStyle(document.querySelector('.topbar')).height : null;
+    out.hasStatusbar = Boolean(document.querySelector('.statusbar'));
+    const card = document.querySelector('.card');
+    out.cardRadius = card ? getComputedStyle(card).borderRadius : null;
+    out.cardShadow = card ? getComputedStyle(card).boxShadow : null;
+    const btn = document.querySelector('.btn');
+    out.btnRadius = btn ? getComputedStyle(btn).borderRadius : null;
+    const activeNav = document.querySelector('.nav-item.active');
+    const before = activeNav ? getComputedStyle(activeNav, '::before') : null;
+    out.navBar = before ? { w: before.width, h: before.height } : null;
+    out.accentDark = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    const prevTheme = document.documentElement.dataset.theme;
+    document.documentElement.dataset.theme = 'light';
+    await new Promise((r) => requestAnimationFrame(r));
+    out.accentLight = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    document.documentElement.dataset.theme = prevTheme || 'dark';
+    out.durationBtn = btn ? getComputedStyle(btn).transitionDuration : null;
+    document.documentElement.dataset.anim = 'off';
+    out.durationNoAnim = btn ? getComputedStyle(btn).transitionDuration : null;
+    document.documentElement.dataset.anim = 'on';
+    const trigger = document.querySelector('.search-trigger');
+    trigger?.click();
+    await new Promise((r) => setTimeout(r, 400));
+    const modal = document.querySelector('.modal');
+    const backdrop = document.querySelector('.modal-backdrop');
+    out.modalOpen = Boolean(modal);
+    out.modalShadow = modal ? getComputedStyle(modal).boxShadow : 'none';
+    out.scrimBg = backdrop ? getComputedStyle(backdrop).backgroundColor : null;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.querySelector('.modal-head button')?.click();
+    await new Promise((r) => setTimeout(r, 150));
+    return out;
+  })()`);
+
+  const styleFailures = [];
+  if (argus.fontSize !== '13px') styleFailures.push('fontSize=' + argus.fontSize);
+  if (argus.topbarHeight !== '48px') styleFailures.push('topbarHeight=' + argus.topbarHeight);
+  if (!argus.hasStatusbar) styleFailures.push('missing statusbar');
+  if (argus.cardRadius && argus.cardRadius !== '8px') styleFailures.push('cardRadius=' + argus.cardRadius);
+  if (argus.cardShadow !== null && argus.cardShadow !== 'none') styleFailures.push('cardShadow=' + argus.cardShadow);
+  if (argus.btnRadius && argus.btnRadius !== '4px') styleFailures.push('btnRadius=' + argus.btnRadius);
+  if (!argus.navBar || argus.navBar.w !== '3px' || argus.navBar.h !== '16px') styleFailures.push('navBar=' + JSON.stringify(argus.navBar));
+  if (argus.accentDark !== '#4cc2ff' || argus.accentLight !== '#0067c0') styleFailures.push('accents=' + argus.accentDark + '/' + argus.accentLight);
+  if (argus.durationNoAnim !== '0s') styleFailures.push('durationNoAnim=' + argus.durationNoAnim);
+  if (!argus.modalOpen || argus.modalShadow === 'none') styleFailures.push('modal shadow missing');
+  console.log('Argus computed-style checks:', JSON.stringify(argus));
+  if (styleFailures.length) throw new Error('Argus style assertions failed: ' + styleFailures.join(', '));
+
   if (exceptions.length) throw new Error('Renderer uncaught exceptions: ' + exceptions.slice(0, 3).join('\n'));
   console.log('SMOKE PASS', JSON.stringify({ apiChecks, navCount: navButtons.length, clickedCount: clicked.length, emptyPages: emptyPages.length }));
   if (!clicked.length || emptyPages.length === clicked.length) throw new Error('Navigation clicks produced no content');

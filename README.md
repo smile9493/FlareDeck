@@ -47,3 +47,5 @@ Pushing a `v*` tag to `smile9493/FlareDeck` runs the GitHub Actions release work
 Renderer never receives token secrets (`hasSecret` only; blank secret on save keeps the stored one). The network layer blocks non-GET requests unless the selected token has `writes` enabled (GraphQL analytics POST excepted), forbids redirects and path traversal, enforces HTTPS origins and redacts credentials from error messages. Electron runs with `contextIsolation` and `sandbox` enabled and `nodeIntegration` disabled.
 
 MIT License — derived from CFDeck (Copyright © 2026 Bevelic, MIT); FlareDeck changes Copyright © 2026 smile9493. Independent open-source project, not affiliated with Cloudflare.
+
+UI attribution: the Windows 11 Fluent restrained theme (color tokens, radii, typography and motion rules) follows Argus 0.9.2 as curated by the `argus-ui` skill in `uiskill`; original theme tokens are from Argus 0.9.2 (`resources/theme.json`, AGPL-3.0). This attribution notice is retained as requested by that skill.

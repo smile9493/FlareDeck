@@ -1,7 +1,7 @@
 {
   "name": "flaredeck",
   "productName": "FlareDeck",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Cross-platform Cloudflare desktop client built with TypeScript, Electron and React for Windows and macOS.",
   "license": "MIT",
   "private": true,
