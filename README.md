@@ -2,7 +2,11 @@
 
 **Cross-platform Cloudflare desktop client in TypeScript — for Windows and macOS.**
 
-FlareDeck is a TypeScript rewrite of CFDeck (originally a SwiftUI Apple client). It uses **Electron + React + TypeScript** and connects directly to your configured services with no telemetry or background polling. The original Swift/Xcode project is archived in `legacy-swift/` for reference only and is not part of the build.
+FlareDeck is a cross-platform Cloudflare management desktop client built with **Electron + React + TypeScript**. It connects directly to your configured services with no telemetry or background polling. Legacy upstream source files have been moved out of the main repository tree to an ignored external archive — see [Archive & retrieval notes](./docs/legacy-archive.md).
+
+Documentation:
+- [Official API Coverage Roadmap (8 detailed module specs)](./docs/roadmap/README.md) (Chinese)
+- [Token Permissions Guide](./docs/legacy-permissions-reference.md) (Chinese)
 
 [简体中文 README](README.zh-CN.md) · [GitHub Releases](https://github.com/smile9493/FlareDeck/releases)
 
@@ -46,6 +50,6 @@ Pushing a `v*` tag to `smile9493/FlareDeck` runs the GitHub Actions release work
 
 Renderer never receives token secrets (`hasSecret` only; blank secret on save keeps the stored one). The network layer blocks non-GET requests unless the selected token has `writes` enabled (GraphQL analytics POST excepted), forbids redirects and path traversal, enforces HTTPS origins and redacts credentials from error messages. Electron runs with `contextIsolation` and `sandbox` enabled and `nodeIntegration` disabled.
 
-MIT License — derived from CFDeck (Copyright © 2026 Bevelic, MIT); FlareDeck changes Copyright © 2026 smile9493. Independent open-source project, not affiliated with Cloudflare.
+MIT License — derived from an upstream MIT-licensed project (original copyright © 2026 Bevelic preserved in `LICENSE`); FlareDeck changes Copyright © 2026 smile9493. Independent open-source project, not affiliated with Cloudflare.
 
 UI attribution: the Windows 11 Fluent restrained theme (color tokens, radii, typography and motion rules) follows Argus 0.9.2 as curated by the `argus-ui` skill in `uiskill`; original theme tokens are from Argus 0.9.2 (`resources/theme.json`, AGPL-3.0). This attribution notice is retained as requested by that skill.

@@ -2,7 +2,12 @@
 
 **用 TypeScript 编写的跨平台 Cloudflare 桌面客户端 —— 支持 Windows 与 macOS。**
 
-FlareDeck 是从 CFDeck（SwiftUI 原生 Apple 客户端）重构而来的 TypeScript 版本，使用 **Electron + React + TypeScript**。原 Swift/Xcode 工程完整保留在 `legacy-swift/` 目录仅作参考，不参与构建。
+FlareDeck 是使用 **Electron + React + TypeScript** 编写的跨平台 Cloudflare 管理客户端，直接连接你配置的服务，无遥测、无后台轮询。仓库只包含桌面客户端代码与规划文档；旧上游代码已移到主仓外部归档并忽略追踪（取回方法见 [归档说明](./docs/legacy-archive.md)）。
+
+**文档索引**：
+- [官方接口补齐路线图（8 个模块详细设计）](./docs/roadmap/README.md)
+- [Token 权限配置参考](./docs/legacy-permissions-reference.md)
+- [旧上游代码归档与取回说明](./docs/legacy-archive.md)
 
 ## 功能
 
@@ -72,7 +77,8 @@ npm run pack:mac   # 在 macOS 上生成 DMG 与 ZIP（默认未签名，右键�
 - `src/renderer/`：React 界面（侧栏、各产品页面、通用 CRUD 表格与弹窗）
 - `tests/`：Vitest 离线单元测试
 - `.github/workflows/`：`ci.yml`（Windows + macOS 检查）与 `release.yml`（推送 `v*` 标签自动构建 Win/macOS 安装包与 SHA256 校验文件并发布 GitHub Release）
-- `legacy-swift/`：原 CFDeck Swift 源码归档，仅作对照
+- `docs/roadmap/`：对照官方 v4 接口的后续能力路线图与详细设计文档（8 个模块 + 总纲）
+- `docs/legacy-archive.md` / `docs/legacy-permissions-reference.md`：外部归档取回说明与现行 Token 权限参考
 
 ## 发布
 

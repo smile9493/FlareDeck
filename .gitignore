@@ -21,3 +21,8 @@ device.key
 *.dmg
 *.zip
 *.exe
+
+# Archived legacy upstream code kept outside FlareDeck
+/legacy-swift/
+/cfdeck-archive/
+/CFDeck-archive/

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — 仓库整理与路线图文档（不发版）
+
+- 将后续对照 Cloudflare 官方公开接口的全部待补齐能力落成详细设计文档：`docs/roadmap/`（总纲 + 01–08 共 8 个模块文档，覆盖接口契约、字段校验、交互与安全红线、Product 权限映射与测试验收标准），并补充现行权限配置参考 `docs/legacy-permissions-reference.md`。
+- 把旧 Swift/Xcode 源码从主仓目录树和 Git 索引中移除，移至主仓外部归档目录并加入 `.gitignore`；保留完整 Git bundle、源目录副本与 zip 供随时取回（说明见 `docs/legacy-archive.md`）。
+- 更新 README、Issue 模板与执行规范中的旧归档路径描述；保留 `LICENSE` 中上游 MIT 版权行与 Argus 出处说明。未改应用运行代码与版本号（仍为 0.1.2）。
+
 ## 0.1.2 — 2026-12-26
 
 - 界面整体升级为 Argus / Windows 11 Fluent 克制风（风格规范来自 `uiskill` 的 `argus-ui` 技能，色板 token 出自 Argus 0.9.2，原 token 数据 AGPL-3.0，已在源码注释与 README 中保留出处）：
