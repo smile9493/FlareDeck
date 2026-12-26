@@ -76,6 +76,6 @@ npm run pack:mac   # 在 macOS 上生成 DMG 与 ZIP（默认未签名，右键�
 
 ## 发布
 
-推送形如 `v0.1.0` 的标签到 `https://github.com/smile9493/FlareDeck` 即触发 Release 流水线。macOS 包默认 `identity: null`（未签名、未公证），首次打开需在 Finder 右键「打开」或在「系统设置 → 隐私与安全性」中允许。
+推送形如 `v0.1.1` 的标签到 `https://github.com/smile9493/FlareDeck` 即触发 Release 流水线。macOS 包由 `macos-15-intel` 构建 x64 架构（Apple Silicon 可通过 Rosetta 运行），默认 `identity: null`（未签名、未公证），首次打开需在 Finder 右键「打开」或在「系统设置 → 隐私与安全性」中允许。
 
 FlareDeck 是独立开源项目（MIT License），与 Cloudflare 没有隶属关系。

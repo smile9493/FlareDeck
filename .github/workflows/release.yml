@@ -17,7 +17,7 @@ jobs:
         include:
           - os: windows-latest
             target: '--win nsis portable --publish never'
-          - os: macos-latest
+          - os: macos-15-intel
             target: '--mac dmg zip --publish never'
     runs-on: ${{ matrix.os }}
     steps:

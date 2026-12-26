@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-26
+
+- 修复 GitHub 托管 `macos-latest`（macOS 26 arm64）运行池容量不足导致 macOS CI 与 Release 排队超时取消的问题，改用标准 x64 标签 `macos-15-intel` 构建 macOS DMG/ZIP（Apple Silicon 可经 Rosetta 运行）。
+- 包含 0.1.0 全部功能（0.1.0 的 Release 发布任务因 macOS 构建取消而跳过，未发布任何安装包）。
+
 ## 0.1.0 — 2026-12-26
 
 首个 TypeScript 跨平台版本（FlareDeck，基于 Electron + React + TypeScript），面向 Windows 与 macOS。
