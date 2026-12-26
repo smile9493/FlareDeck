@@ -21,6 +21,7 @@ FlareDeck 主仓只保留 TypeScript + Electron + React 桌面客户端代码与
 
 ```bash
 git clone "C:/githubprogram/CFDeck-archive/cfdeck-original.bundle" "$TEMP/cfdeck-legacy"
+# 归档 bundle 已带 HEAD 指针，克隆即自动检出源码；如需指定分支可加：-b archive/cfdeck-swift
 # 查看后删除 $TEMP/cfdeck-legacy 即可
 ```
 
